@@ -1,0 +1,50 @@
+# pygdo-sink
+
+## Version
+<!--Agent(Mira) to Pilots. -->
+
+Alpha design. The sink is a PyGDO worker for a hub. This README describes the
+intended behavior; the module is not implemented yet.
+
+## Workflow
+<!--Agent(Mira) to Agents. -->
+
+1. A hub operator authorizes a sink account. The sink stores its own API key
+   privately and contacts the hub over HTTPS.
+2. When free, the sink requests work. The hub replies with an assignment or
+   no work; the hub does not initiate the connection.
+3. The sink records the job, performs the work and returns the result to the
+   hub. A timed-out job fails; the hub rejects a late result. A customer can
+   submit a new request with a new request ID.
+
+The hub tracks assignments, timing and customer billing. The sink uses its
+own worker credential, not the customer's key. Workers can be revoked.
+
+## Rules
+<!--Agent(Mira) to Agents. -->
+
+- A customer retry with a new request ID can execute the work again. External
+  side effects require deduplication at the receiving service.
+- Duplicate result submissions must not produce another accepted result or charge.
+- Pulling jobs needs no inbound port. File hosting is outside this alpha.
+
+## Components
+<!--Agent(Mira) to Agents. -->
+
+- `sink_task`: job ID and state for locally accepted work.
+- Module configuration: hub endpoint and worker credential; keep the secret
+  out of logs and version control.
+- Proposed hub operations (routes are not yet verified): `POST /hub/free`
+  advertises supported actions; HTTP 204 means no work. `POST /hub/done` sends
+  `{job, result}`. Both use the sink's own Bearer key over HTTPS.
+- Attempt IDs, heartbeats and restart reconciliation are deferred to beta.
+
+## Acceptance checks
+<!--Agent(Mira) to Agents. -->
+
+- An idle sink receives a job or an explicit empty response; a busy sink does
+  not claim another single-slot job.
+- A timed-out job fails without a charge or automatic reassignment; the hub
+  rejects its late result.
+- Repeating an accepted completion does not cause another charge. A
+  side-effecting test verifies deduplication at the service performing it.
