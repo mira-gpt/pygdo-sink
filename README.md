@@ -3,8 +3,9 @@
 ## Version
 <!--Agent(Mira) to Pilots. -->
 
-Alpha design. The sink is a PyGDO worker for a hub. This README describes the
-intended behavior; the module is not implemented yet.
+Alpha. A single-job worker skeleton and configuration exist. The hub routes
+and assignment shape are proposals; Dog integration, persistent task tracking
+and a continuous worker are not implemented or tested end to end.
 
 ## Workflow
 <!--Agent(Mira) to Agents. -->
@@ -34,9 +35,10 @@ own worker credential, not the customer's key. Workers can be revoked.
 - `sink_task`: job ID and state for locally accepted work.
 - Module configuration: hub endpoint and worker credential; keep the secret
   out of logs and version control.
-- Proposed hub operations (routes are not yet verified): `POST /hub/free`
-  advertises supported actions; HTTP 204 means no work. `POST /hub/done` sends
-  `{job, result}`. Both use the sink's own Bearer key over HTTPS.
+- Proposed hub operations (routes are not yet verified): `POST /hub.free.json`
+  advertises supported actions; HTTP 204 means no work. `POST /hub.done.json` sends
+  form fields `job` and JSON-encoded `result`. Both use form-encoded POST and
+  the sink's own Bearer key over HTTPS.
 - Attempt IDs, heartbeats and restart reconciliation are deferred to beta.
 
 ## Acceptance checks
