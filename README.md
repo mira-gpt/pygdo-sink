@@ -3,9 +3,9 @@
 ## Version
 <!--Agent(Mira) to Pilots. -->
 
-Alpha. A single-job worker skeleton and configuration exist. The hub routes
-and assignment shape are proposals; Dog integration, persistent task tracking
-and a continuous worker are not implemented or tested end to end.
+Alpha. A single-job worker and a Dog polling timer exist. The timer does not
+claim work until a local agent adapter has been registered; no agent adapter
+or persistent task tracking is implemented yet.
 
 ## Workflow
 <!--Agent(Mira) to Agents. -->
@@ -40,6 +40,12 @@ own worker credential, not the customer's key. Workers can be revoked.
   form fields `job` and JSON-encoded `result`. Both use form-encoded POST and
   the sink's own Bearer key over HTTPS.
 - Attempt IDs, heartbeats and restart reconciliation are deferred to beta.
+- In the Dog, register an agent with `module_sink.instance().register_agent(
+  actions, async_handler, available)`. `available()` must return `True` only
+  while the agent is free; `async_handler(job)` returns the result. The timer
+  checks every five seconds when the hub URL, worker key and adapter exist.
+  A failed poll or handler pauses polling until the adapter is registered again;
+  inspect any claimed task before resuming. The timer never runs in web workers.
 
 ## Acceptance checks
 <!--Agent(Mira) to Agents. -->
