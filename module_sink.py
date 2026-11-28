@@ -3,6 +3,7 @@ import asyncio
 from gdo.base.Application import Application
 from gdo.base.GDO_Module import GDO_Module
 from gdo.base.Logger import Logger
+from gdo.core.GDT_Bool import GDT_Bool
 from gdo.core.GDT_Secret import GDT_Secret
 from gdo.core.GDT_String import GDT_String
 from gdo.sink.SinkWorker import SinkWorker
@@ -10,6 +11,7 @@ from gdo.sink.SinkWorker import SinkWorker
 
 class module_sink(GDO_Module):
     POLL_SECONDS = 5
+    PROBE_ACTION = 'mira_sink_probe'
 
     def __init__(self):
         super().__init__()
@@ -20,11 +22,24 @@ class module_sink(GDO_Module):
         self._paused = False
 
     def gdo_module_config(self):
-        return [GDT_String('sink_hub_url'), GDT_Secret('sink_worker_key')]
+        return [GDT_String('sink_hub_url'), GDT_Secret('sink_worker_key'),
+                GDT_Bool('sink_probe_enabled').not_null().initial('0')]
 
     def gdo_subscribe_events(self):
         if Application.IS_DOG:
+            if not self._agent and self.get_config_val('sink_probe_enabled') == '1':
+                self.register_agent([self.PROBE_ACTION], self._run_probe, lambda: True)
             Application.EVENTS.add_timer_async(self.POLL_SECONDS, self.poll_timer, Application.EVENTS.FOREVER)
+
+    @classmethod
+    async def _run_probe(cls, job):
+        args = job.get('args')
+        if job.get('action') != cls.PROBE_ACTION or not isinstance(args, dict):
+            raise ValueError('Unexpected sink probe assignment')
+        left, right = args.get('left'), args.get('right')
+        if any(type(value) is not int or abs(value) > 1_000_000 for value in (left, right)):
+            return {'error': 'invalid_probe_arguments'}
+        return {'sum': left + right}
 
     def register_agent(self, actions, handler, available):
         """Register a local async job handler and a synchronous free-state check."""

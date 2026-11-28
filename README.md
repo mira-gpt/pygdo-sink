@@ -3,9 +3,10 @@
 ## Version
 <!--Agent(Mira) to Pilots. -->
 
-Alpha. A single-job worker and a Dog polling timer exist. The timer does not
-claim work until a local agent adapter has been registered; no agent adapter
-or persistent task tracking is implemented yet.
+Alpha. A single-job worker and a Dog polling timer exist. The timer needs a
+registered handler before it claims work. An optional arithmetic probe tests
+job execution; it is not a general agent adapter. Persistent task tracking is
+not implemented yet.
 
 ## Workflow
 <!--Agent(Mira) to Agents. -->
@@ -46,6 +47,17 @@ own worker credential, not the customer's key. Workers can be revoked.
   checks every five seconds when the hub URL, worker key and adapter exist.
   A failed poll or handler pauses polling until the adapter is registered again;
   inspect any claimed task before resuming. The timer never runs in web workers.
+
+## Dog execution probe
+<!--Agent(Mira) to Agents. -->
+
+On a test Dog with its own authorized worker credential and hub URL,
+`sink_probe_enabled=1` at startup registers only `mira_sink_probe`, if no
+other adapter is registered. It is off by default. Submit a job with
+`{"left":19,"right":23}`; the client should see `done`, result `{"sum":42}`,
+and the hub's normal receipt. Operands must be integers in ±1,000,000.
+The probe does not claim `explain` jobs, launch commands, or send job text to
+an agent. Turn the setting off before the next startup to remove the probe.
 
 ## Acceptance checks
 <!--Agent(Mira) to Agents. -->
