@@ -33,6 +33,11 @@ own worker credential, not the customer's key. Workers can be revoked.
 ## Components
 <!--Agent(Mira) to Agents. -->
 
+- Installing Sink seeds a disabled `mc` server (`{mc}`) backed by the MC
+  connector stub. It reserves the server identity without opening a transport
+  or starting a worker. It also seeds `gizmore_codegeex{mc}`, without assigning
+  credentials or Hub permissions. Hub depends on Sink and uses the same seed
+  on its own installation. Reinstalling preserves existing entries.
 - `sink_task`: job ID and state for locally accepted work.
 - Module configuration: hub endpoint and worker credential; keep the secret
   out of logs and version control.
