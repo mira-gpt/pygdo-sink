@@ -11,7 +11,7 @@ class MCConnectorTest(IsolatedAsyncioTestCase):
     async def test_stub_registers_as_mc_without_a_text_transport(self):
         with (patch.object(Connector, 'AVAILABLE', {}),
               patch.object(Connector, 'TEXT_CONNECTORS', [])):
-            module_sink().gdo_init()
+            module_sink().gdo_init_gdts()
             self.assertIs(MC, Connector.get_by_name('mc'))
             self.assertNotIn('mc', Connector.TEXT_CONNECTORS)
         connector = MC()

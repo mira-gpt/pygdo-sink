@@ -30,7 +30,7 @@ class module_sink(GDO_Module):
         return [GDT_String('sink_hub_url'), GDT_Secret('sink_worker_key'),
                 GDT_Bool('sink_probe_enabled').not_null().initial('0')]
 
-    def gdo_init(self):
+    def gdo_init_gdts(self):
         Connector.register(MC, is_text=False)
 
     async def gdo_install(self):
